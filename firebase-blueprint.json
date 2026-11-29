@@ -1,0 +1,75 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Profil auditor aplikasi keamanan yang terdaftar pada platform NusaShield AI-SAST.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "ID unik Firebase Authentication milik auditor.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "description": "Nama lengkap auditor.",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "Alamat email dinas atau korporat auditor.",
+          "minLength": 5,
+          "maxLength": 160
+        },
+        "organization": {
+          "type": "string",
+          "description": "Nama instansi pemerintah atau unit usaha UMKM.",
+          "minLength": 2,
+          "maxLength": 160
+        },
+        "role": {
+          "type": "string",
+          "description": "Peran akses auditor pada sistem.",
+          "enum": ["Application Security Auditor"]
+        },
+        "profileMode": {
+          "type": "string",
+          "description": "Mode profil audit aktif (e-Gov SPBE atau UMKM Digital).",
+          "enum": ["egov", "umkm"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp server saat akun auditor dibuat."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp server saat profil terakhir diperbarui."
+        }
+      },
+      "required": [
+        "uid",
+        "name",
+        "email",
+        "organization",
+        "role",
+        "profileMode",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": {
+        "$ref": "#/entities/UserProfile"
+      },
+      "description": "Dokumen profil auditor terautentikasi. Hanya pemilik akun (request.auth.uid == userId) yang dapat membaca dan memperbarui profilnya sendiri."
+    }
+  }
+}

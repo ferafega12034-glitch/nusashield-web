@@ -1,0 +1,8 @@
+{
+  "name": "Remix NusaShield AI-SAST",
+  "description": "Platform Hybrid AI-SAST \u0026 Source Code Security Auditor untuk mengamankan kode sumber layanan publik (Smart Governance / SPBE) dan aplikasi UMKM digital (Digital Empowerment).",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
