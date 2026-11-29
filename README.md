@@ -1,20 +1,13 @@
-<div align="center">
-<img width="1200" height="475" alt="GHBanner" src="https://ai.google.dev/static/site-assets/images/share-ais-513315318.png" />
-</div>
+Perkenalkan, ini adalah Repository dari NusaShield AI-SAST yang merupakan sebuah tool berbasis website yang digunakan untuk scanning celah keamanan pada kode kode aplikasi, web sebelum digunakan oleh publik baik pembaruan maupun peluncurannya. Kami menargetkan tool ini kepada publik, pemerintahan, sampai para UMKM/Startup Digital yang ingin mengembangkan aplikasi dan sebagainya. Ini Keunggulan dari NusaShield AI-SAST adalah sebagai berikut:
 
-# Run and deploy your AI Studio app
+1. Mencari celah yang masuk OWASP TOP 10 seperti XSS,SQLI,SSRF,RCE,Path Traversal dan sebagainya.
+2. Lacak AWS Key, URI Database, & Token API bocor.
+3. Audit CVE berdasarkan pola kodenya.
+4. Eliminasi False Positive & buat kode patch otomatis.
 
-This contains everything you need to run your app locally.
+Web ini sudah dilengkapi dengan fitur AI untuk keperluan seperti diatas. Jadi jika agak ragu ragu sama hasil scannya maka bisa menyuruh AI nya untuk scan dan analisis yang lebih mendalam dan sebagainya. Untuk fitur AI bawaannya, jika merasa ada kendala baik kena ratelimit dan sebagainya, anda bisa mengubungkan AI anda sendiri melalui API key untuk model manapun. Untuk mendapatkan hasil terbaik inilah model AI yang kami rekomendasikan untuk anda:
 
-View your app in AI Studio: https://ai.studio/apps/36bad80e-be95-452b-a9bc-dcceeabb2567
-
-## Run Locally
-
-**Prerequisites:**  Node.js
-
-
-1. Install dependencies:
-   `npm install`
-2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
-3. Run the app:
-   `npm run dev`
+1. Claude
+2. ChatGPT
+3. Gemini
+4. OpenRouter
