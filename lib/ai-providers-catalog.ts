@@ -99,6 +99,7 @@ export const EXTERNAL_PROVIDER_PRESETS: ProviderPresetMeta[] = [
     editableBaseUrl: false,
     apiKeyPlaceholder: 'AIzaSy...',
     suggestedModels: [
+      { id: 'gemini-3.8-flash', label: 'gemini-3.8-flash (Publik Terbaru)' },
       { id: 'gemini-4-hydrogen', label: 'gemini-4-hydrogen (Gratis)' },
       { id: 'gemini-3.1-flash-lite', label: 'gemini-3.1-flash-lite (Gratis)' },
       { id: 'gemini-4-neon', label: 'gemini-4-neon (Pro)' },
