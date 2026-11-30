@@ -92,10 +92,10 @@ export default function WorkspaceSetupView({
   };
 
   return (
-    <div className="max-w-[1380px] mx-auto px-6 lg:px-12 py-8 space-y-8">
+    <div className="max-w-[1380px] w-full min-w-0 mx-auto px-4 sm:px-6 lg:px-12 py-8 space-y-8 overflow-x-hidden">
       {/* Top Row: Multi-Provider AI Gateway (BYOK + Server Quota) + Profile Mode Selector */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        <div className="lg:col-span-7">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start min-w-0">
+        <div className="lg:col-span-7 min-w-0 overflow-hidden">
           <AIProviderManagerPanel
             activeProvider={activeProvider}
             customProviders={customProviders}
@@ -106,7 +106,7 @@ export default function WorkspaceSetupView({
         </div>
 
         {/* Mode Profil Audit Card */}
-        <div className="lg:col-span-5 bg-[#0B1528] border border-slate-800 rounded-2xl p-6 flex flex-col justify-between space-y-4">
+        <div className="lg:col-span-5 min-w-0 overflow-hidden bg-[#0B1528] border border-slate-800 rounded-2xl p-6 flex flex-col justify-between space-y-4">
           <div className="border-b border-slate-800 pb-4">
             <h2 className="text-base font-bold text-white">Mode Profil Audit &amp; Konteks SDG</h2>
             <p className="text-xs text-slate-400 mt-0.5">
@@ -160,8 +160,8 @@ export default function WorkspaceSetupView({
       </div>
 
       {/* Stage 2: Drag-and-Drop ZIP Uploader + Sample Vulnerable Project Loader */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <div className="lg:col-span-6 bg-[#0B1528] border border-slate-800 rounded-2xl p-6 space-y-5 flex flex-col justify-between">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 min-w-0">
+        <div className="lg:col-span-6 min-w-0 overflow-hidden bg-[#0B1528] border border-slate-800 rounded-2xl p-6 space-y-5 flex flex-col justify-between">
           <div className="space-y-4">
             <div className="flex items-center justify-between">
               <div>
@@ -267,14 +267,14 @@ export default function WorkspaceSetupView({
         </div>
 
         {/* Virtual File System (VFS) In-Memory Inspector */}
-        <div className="lg:col-span-6 bg-[#0B1528] border border-slate-800 rounded-2xl p-6 flex flex-col justify-between space-y-4">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-800 pb-4">
-            <div>
+        <div className="lg:col-span-6 min-w-0 overflow-hidden bg-[#0B1528] border border-slate-800 rounded-2xl p-6 flex flex-col justify-between space-y-4">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-800 pb-4 min-w-0">
+            <div className="min-w-0 flex-1">
               <h2 className="text-lg font-bold text-white flex items-center gap-2">
-                <FileCode2 className="w-5 h-5 text-[#10B981]" />
-                <span>In-Memory Virtual File System (VFS)</span>
+                <FileCode2 className="w-5 h-5 text-[#10B981] shrink-0" />
+                <span className="truncate">In-Memory Virtual File System (VFS)</span>
               </h2>
-              <p className="text-xs text-slate-400 font-mono tabular-nums mt-0.5">
+              <p className="text-xs text-slate-400 font-mono tabular-nums mt-0.5 break-words">
                 Arsip: {projectName || 'Belum ada arsip'} · {files.length} file aktif ·{' '}
                 {totalLines.toLocaleString('id-ID')} baris · {(totalBytes / 1024).toFixed(1)} KB
                 {skippedCount > 0 ? ` · ${skippedCount} file binary/vendor diabaikan` : ''}
@@ -308,9 +308,9 @@ export default function WorkspaceSetupView({
               </p>
             </div>
           ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-12 gap-4 flex-1 min-h-[290px]">
+            <div className="grid grid-cols-1 sm:grid-cols-12 gap-4 flex-1 min-h-[290px] min-w-0">
               {/* File List */}
-              <div className="sm:col-span-5 bg-[#060D1A] border border-slate-800 rounded-xl p-2.5 space-y-1 overflow-y-auto max-h-[300px]">
+              <div className="sm:col-span-5 min-w-0 bg-[#060D1A] border border-slate-800 rounded-xl p-2.5 space-y-1 overflow-y-auto max-h-[300px]">
                 {files.map((f) => {
                   const isSelected = activePreviewFile?.path === f.path;
                   return (
@@ -318,13 +318,13 @@ export default function WorkspaceSetupView({
                       key={f.path}
                       type="button"
                       onClick={() => setPreviewFilePath(f.path)}
-                      className={`w-full text-left px-3 py-2 rounded-lg text-xs font-mono transition-colors flex items-center justify-between gap-2 cursor-pointer ${
+                      className={`w-full text-left px-3 py-2 rounded-lg text-xs font-mono transition-colors flex items-center justify-between gap-2 cursor-pointer min-w-0 ${
                         isSelected
                           ? 'bg-[#112240] text-[#00F0FF]'
                           : 'text-slate-300 hover:bg-slate-900'
                       }`}
                     >
-                      <span className="truncate">{f.path}</span>
+                      <span className="truncate min-w-0">{f.path}</span>
                       <span className="text-[11px] text-slate-500 shrink-0 tabular-nums">
                         {f.lines}L
                       </span>
@@ -334,19 +334,21 @@ export default function WorkspaceSetupView({
               </div>
 
               {/* Code Preview */}
-              <div className="sm:col-span-7 bg-[#060D1A] border border-slate-800 rounded-xl overflow-hidden flex flex-col max-h-[300px]">
-                <div className="px-3.5 py-2 bg-[#091326] border-b border-slate-800 flex items-center justify-between text-xs font-mono text-slate-400">
-                  <span className="flex items-center gap-1.5 text-slate-200 truncate">
-                    <Eye className="w-3.5 h-3.5 text-[#00F0FF]" />
-                    {activePreviewFile?.path}
+              <div className="sm:col-span-7 min-w-0 bg-[#060D1A] border border-slate-800 rounded-xl overflow-hidden flex flex-col max-h-[300px]">
+                <div className="px-3.5 py-2 bg-[#091326] border-b border-slate-800 flex items-center justify-between gap-2 text-xs font-mono text-slate-400 min-w-0">
+                  <span className="flex items-center gap-1.5 text-slate-200 truncate min-w-0">
+                    <Eye className="w-3.5 h-3.5 text-[#00F0FF] shrink-0" />
+                    <span className="truncate">{activePreviewFile?.path}</span>
                   </span>
-                  <span className="tabular-nums">{activePreviewFile?.language}</span>
+                  <span className="tabular-nums shrink-0">{activePreviewFile?.language}</span>
                 </div>
-                <pre className="p-3.5 text-[11px] font-mono text-slate-300 overflow-auto flex-1 leading-relaxed">
-                  {activePreviewFile?.content
-                    .split('\n')
-                    .map((line, i) => `${String(i + 1).padStart(2, ' ')} | ${line}`)
-                    .join('\n')}
+                <pre className="p-3.5 text-[11px] font-mono text-slate-300 max-w-full overflow-auto flex-1 leading-relaxed">
+                  <code className="block max-w-full">
+                    {activePreviewFile?.content
+                      .split('\n')
+                      .map((line, i) => `${String(i + 1).padStart(2, ' ')} | ${line}`)
+                      .join('\n')}
+                  </code>
                 </pre>
               </div>
             </div>
