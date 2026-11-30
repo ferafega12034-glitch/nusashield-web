@@ -29,13 +29,23 @@ export function resolveGeminiModelAndThinking(
   thinkingMode?: 'fast' | 'deep'
 ): {
   model: string;
-  thinkingLevel: ThinkingLevel;
+  thinkingLevel?: ThinkingLevel;
   modeLabel: string;
 } {
   const isDeepMode =
     thinkingMode === 'deep' ||
     requestedModel === 'gemini-2.5-pro' ||
     requestedModel === 'gemini-4-hydrogen-deep';
+
+  // Di Vercel (eksternal di luar sandbox AI Studio), gunakan model publik resmi berlatensi rendah
+  // agar tidak memicu kegagalan alias internal atau timeout serverless 10s/60s.
+  if (process.env.VERCEL) {
+    return {
+      model: 'gemini-2.5-flash',
+      thinkingLevel: undefined,
+      modeLabel: isDeepMode ? 'Vercel · Mendalam' : 'Vercel · Cepat',
+    };
+  }
 
   if (isDeepMode) {
     return {
