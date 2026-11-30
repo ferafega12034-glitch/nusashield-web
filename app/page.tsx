@@ -4,11 +4,19 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Shield, LogOut, Loader2 } from 'lucide-react';
 import { onAuthStateChanged, signOut } from 'firebase/auth';
 import { doc, getDoc, serverTimestamp, updateDoc } from 'firebase/firestore';
+import dynamic from 'next/dynamic';
 import LandingAndAuthView from '@/components/LandingAndAuthView';
 import WorkspaceSetupView from '@/components/WorkspaceSetupView';
-import ScanningWorkspaceView from '@/components/ScanningWorkspaceView';
-import ResultsSplitWorkspaceView from '@/components/ResultsSplitWorkspaceView';
 import FirebaseErrorBoundary from '@/components/FirebaseErrorBoundary';
+
+const ScanningWorkspaceView = dynamic(
+  () => import('@/components/ScanningWorkspaceView'),
+  { ssr: false }
+);
+const ResultsSplitWorkspaceView = dynamic(
+  () => import('@/components/ResultsSplitWorkspaceView'),
+  { ssr: false }
+);
 import { auth, db, handleFirestoreError, OperationType } from '@/lib/firebase';
 import {
   AIProviderConfig,
@@ -472,7 +480,7 @@ function NusaShieldAppContent() {
   const totalLines = vfsFiles.reduce((acc, f) => acc + f.lines, 0);
 
   return (
-    <div className="min-h-screen bg-[#060D1A] text-slate-100 flex flex-col">
+    <div className="min-h-screen bg-[#060D1A] text-slate-100 flex flex-col overflow-x-hidden">
       {/* Authenticated Top Bar Contract: 3 Zones (Brand, 4 Nav Links, 1 Action) */}
       <header className="no-print flex items-center justify-between gap-8 px-6 lg:px-12 py-4 border-b border-slate-800/90 bg-[#060D1A]/95 backdrop-blur-md sticky top-0 z-40">
         <button
@@ -535,7 +543,7 @@ function NusaShieldAppContent() {
       </header>
 
       {/* Main Content Area */}
-      <main className="flex-1">
+      <main className="flex-1 min-w-0">
         {activeView === 'setup' && (
           <WorkspaceSetupView
             projectName={projectName}
