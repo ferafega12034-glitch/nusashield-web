@@ -373,14 +373,14 @@ export default function ResultsSplitWorkspaceView({
   };
 
   return (
-    <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 py-6 space-y-6">
+    <div className="max-w-[1440px] w-full min-w-0 mx-auto px-4 sm:px-6 lg:px-10 py-6 space-y-6 overflow-x-hidden">
       {/* Top Action & Summary Strip (Hidden on Print) */}
-      <div className="no-print bg-[#0B1528] border border-slate-800 rounded-2xl p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
-        <div className="flex flex-wrap items-center gap-6">
+      <div className="no-print bg-[#0B1528] border border-slate-800 rounded-2xl p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-5 min-w-0 overflow-hidden">
+        <div className="flex flex-wrap items-center gap-6 min-w-0">
           {/* Security Score Gauge */}
-          <div className="flex items-center gap-4 pr-6 border-r border-slate-800">
+          <div className="flex items-center gap-4 pr-6 border-r border-slate-800 min-w-0 max-w-full">
             <div
-              className={`w-16 h-16 rounded-2xl flex flex-col items-center justify-center font-mono font-bold border ${
+              className={`w-16 h-16 shrink-0 rounded-2xl flex flex-col items-center justify-center font-mono font-bold border ${
                 securityScore >= 75
                   ? 'bg-emerald-950/60 border-[#10B981] text-[#10B981]'
                   : securityScore >= 50
@@ -391,9 +391,9 @@ export default function ResultsSplitWorkspaceView({
               <span className="text-2xl tabular-nums">{securityScore}</span>
               <span className="text-[10px] text-slate-400">/100</span>
             </div>
-            <div>
+            <div className="min-w-0">
               <div className="text-xs font-mono text-[#00F0FF]">SECURITY SCORE</div>
-              <div className="text-base font-bold text-white">{projectName}</div>
+              <div className="text-base font-bold text-white break-words">{projectName}</div>
               <div className="text-xs text-slate-400">
                 Profil:{' '}
                 {profileMode === 'egov'
@@ -483,15 +483,15 @@ export default function ResultsSplitWorkspaceView({
       </div>
 
       {hunterBanner && (
-        <div className="no-print p-3.5 rounded-xl bg-[#0E1E38] border border-[#00F0FF] text-xs text-slate-100 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-2">
+        <div className="no-print p-3.5 rounded-xl bg-[#0E1E38] border border-[#00F0FF] text-xs text-slate-100 flex items-center justify-between gap-4 min-w-0 overflow-hidden">
+          <div className="flex items-center gap-2 min-w-0 flex-1">
             <BrainCircuit className="w-4 h-4 text-[#00F0FF] shrink-0" />
-            <span>{hunterBanner}</span>
+            <span className="min-w-0 whitespace-pre-line break-words">{hunterBanner}</span>
           </div>
           <button
             type="button"
             onClick={() => setHunterBanner('')}
-            className="text-xs font-mono text-slate-400 hover:text-white cursor-pointer"
+            className="text-xs font-mono text-slate-400 hover:text-white cursor-pointer shrink-0"
           >
             [Tutup]
           </button>
@@ -499,7 +499,7 @@ export default function ResultsSplitWorkspaceView({
       )}
 
       {/* Executive Summary Bar (Hidden on Print) */}
-      <div className="no-print bg-[#091324] border border-slate-800/90 rounded-xl p-4 text-xs text-slate-300 leading-relaxed">
+      <div className="no-print bg-[#091324] border border-slate-800/90 rounded-xl p-4 text-xs text-slate-300 leading-relaxed min-w-0 overflow-hidden whitespace-pre-line break-words">
         <span className="font-bold text-[#00F0FF] mr-2">
           Ringkasan Eksekutif AI ({profileMode === 'egov' ? 'Konteks Kepala Instansi SPBE' : 'Konteks Pemilik UMKM Digital'}):
         </span>
@@ -519,11 +519,11 @@ export default function ResultsSplitWorkspaceView({
       />
 
       {/* STAGE 4: SPLIT-SCREEN WORKSPACE (Left: Findings & Code Diff, Right: AI Security Copilot) */}
-      <div className="no-print grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <div className="no-print grid grid-cols-1 lg:grid-cols-12 gap-6 items-start min-w-0">
         {/* LEFT PANEL (7 Cols): Vulnerability List & Code Diff Viewer */}
-        <div className="lg:col-span-7 space-y-5">
+        <div className="lg:col-span-7 min-w-0 overflow-hidden space-y-5">
           {/* Interactive Filter Controls */}
-          <div className="bg-[#0B1528] border border-slate-800 rounded-2xl p-4 space-y-3.5">
+          <div className="bg-[#0B1528] border border-slate-800 rounded-2xl p-4 space-y-3.5 min-w-0 overflow-hidden">
             {/* Category Filter Row */}
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800/80 pb-3">
               <span className="text-xs font-bold text-white">
@@ -659,27 +659,29 @@ export default function ResultsSplitWorkspaceView({
 
           {/* Code Diff Viewer & Deep Scan Inspector */}
           {selectedFinding && (
-            <div className="bg-[#0B1528] border border-slate-800 rounded-2xl p-6 space-y-5">
+            <div className="bg-[#0B1528] border border-slate-800 rounded-2xl p-6 space-y-5 min-w-0 overflow-hidden">
               {/* Finding Header + Verification Actions */}
-              <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 border-b border-slate-800 pb-4">
-                <div className="space-y-1">
-                  <div className="text-xs font-mono text-slate-400">
+              <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 border-b border-slate-800 pb-4 min-w-0">
+                <div className="space-y-1 min-w-0 flex-1">
+                  <div className="text-xs font-mono text-slate-400 flex flex-wrap items-center gap-x-2 gap-y-1">
                     <span>{selectedFinding.id}</span>
-                    <span className="mx-2">·</span>
+                    <span>·</span>
                     <span className="text-[#00F0FF]">{selectedFinding.engine}</span>
-                    <span className="mx-2">·</span>
+                    <span>·</span>
                     <span className="text-[#10B981]">{selectedFinding.cwe}</span>
-                    <span className="mx-2">·</span>
+                    <span>·</span>
                     <span>{selectedFinding.owasp}</span>
-                    <span className="mx-2">·</span>
+                    <span>·</span>
                     <span className="tabular-nums">
                       CVSS {selectedFinding.cvssScore.toFixed(1)}
                     </span>
                   </div>
-                  <h3 className="text-lg font-bold text-white">{selectedFinding.title}</h3>
-                  <p className="text-xs font-mono text-slate-300">
+                  <h3 className="text-lg font-bold text-white break-words">
+                    {selectedFinding.title}
+                  </h3>
+                  <p className="text-xs font-mono text-slate-300 break-words">
                     Lokasi File:{' '}
-                    <span className="text-[#00F0FF]">{selectedFinding.filePath}</span> (Baris{' '}
+                    <span className="text-[#00F0FF] break-all">{selectedFinding.filePath}</span> (Baris{' '}
                     {selectedFinding.lineStart}–{selectedFinding.lineEnd})
                   </p>
                 </div>
@@ -717,26 +719,30 @@ export default function ResultsSplitWorkspaceView({
               </div>
 
               {/* Vulnerable Code (Red Highlight) vs Secure Patch (Green Highlight) */}
-              <div className="space-y-4">
-                <div className="rounded-xl overflow-hidden border border-rose-900/70 bg-rose-950/20">
-                  <div className="px-4 py-2 bg-rose-950/60 border-b border-rose-900/60 flex items-center justify-between text-xs font-mono text-rose-300">
-                    <span>
+              <div className="space-y-4 min-w-0">
+                <div className="rounded-xl overflow-hidden border border-rose-900/70 bg-rose-950/20 min-w-0 max-w-full">
+                  <div className="px-4 py-2 bg-rose-950/60 border-b border-rose-900/60 flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-rose-300">
+                    <span className="min-w-0 break-all">
                       - KODE RENTAN ({selectedFinding.filePath}:{selectedFinding.lineStart})
                     </span>
-                    <span>Dampak: {selectedFinding.severity}</span>
+                    <span className="shrink-0">Dampak: {selectedFinding.severity}</span>
                   </div>
-                  <pre className="p-4 text-xs font-mono text-rose-200 overflow-x-auto leading-relaxed">
-                    {selectedFinding.vulnerableCode}
+                  <pre className="p-4 text-xs font-mono text-rose-200 max-w-full overflow-x-auto whitespace-pre-wrap break-words leading-relaxed">
+                    <code className="block max-w-full break-words">
+                      {selectedFinding.vulnerableCode}
+                    </code>
                   </pre>
                 </div>
 
-                <div className="rounded-xl overflow-hidden border border-emerald-900/70 bg-emerald-950/20">
-                  <div className="px-4 py-2 bg-emerald-950/60 border-b border-emerald-900/60 flex items-center justify-between text-xs font-mono text-emerald-300">
-                    <span>+ REKOMENDASI KODE AMAN (SECURE PATCH AI)</span>
+                <div className="rounded-xl overflow-hidden border border-emerald-900/70 bg-emerald-950/20 min-w-0 max-w-full">
+                  <div className="px-4 py-2 bg-emerald-950/60 border-b border-emerald-900/60 flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-emerald-300">
+                    <span className="min-w-0 break-words">
+                      + REKOMENDASI KODE AMAN (SECURE PATCH AI)
+                    </span>
                     <button
                       type="button"
                       onClick={handleCopyPatch}
-                      className="flex items-center gap-1 text-emerald-300 hover:text-white cursor-pointer"
+                      className="flex items-center gap-1 text-emerald-300 hover:text-white cursor-pointer shrink-0"
                     >
                       {copiedPatch ? (
                         <>
@@ -751,39 +757,41 @@ export default function ResultsSplitWorkspaceView({
                       )}
                     </button>
                   </div>
-                  <pre className="p-4 text-xs font-mono text-emerald-200 overflow-x-auto leading-relaxed">
-                    {selectedFinding.securePatch}
+                  <pre className="p-4 text-xs font-mono text-emerald-200 max-w-full overflow-x-auto whitespace-pre-wrap break-words leading-relaxed">
+                    <code className="block max-w-full break-words">
+                      {selectedFinding.securePatch}
+                    </code>
                   </pre>
                 </div>
               </div>
 
               {/* Technical Explanation & AI Triage Reasoning */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
-                <div className="p-4 rounded-xl bg-[#060D1A] border border-slate-800 space-y-1.5">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs min-w-0">
+                <div className="p-4 rounded-xl bg-[#060D1A] border border-slate-800 space-y-1.5 min-w-0 overflow-hidden">
                   <div className="font-bold text-white">Dampak Eksploitasi &amp; Risiko Bisnis</div>
-                  <p className="text-slate-300 leading-relaxed">
+                  <p className="text-slate-300 leading-relaxed whitespace-pre-line break-words">
                     {selectedFinding.exploitationImpact}
                   </p>
                 </div>
-                <div className="p-4 rounded-xl bg-[#060D1A] border border-slate-800 space-y-1.5">
+                <div className="p-4 rounded-xl bg-[#060D1A] border border-slate-800 space-y-1.5 min-w-0 overflow-hidden">
                   <div className="font-bold text-[#00F0FF]">Catatan Validasi AI &amp; Remediasi</div>
-                  <p className="text-slate-300 leading-relaxed">
+                  <p className="text-slate-300 leading-relaxed whitespace-pre-line break-words">
                     {selectedFinding.aiTriageReasoning}
                   </p>
                 </div>
               </div>
 
               {/* On-Demand Deep Scan AI Button & Output */}
-              <div className="pt-2 border-t border-slate-800 space-y-4">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                  <div>
+              <div className="pt-2 border-t border-slate-800 space-y-4 min-w-0">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 min-w-0">
+                  <div className="min-w-0 flex-1">
                     <div className="text-xs font-bold text-white flex items-center gap-1.5">
-                      <GitBranch className="w-4 h-4 text-[#00F0FF]" />
+                      <GitBranch className="w-4 h-4 text-[#00F0FF] shrink-0" />
                       <span>
                         Pelacakan Alur Data &amp; State Lintas File (Source-to-Sink Taint Analysis)
                       </span>
                     </div>
-                    <p className="text-xs text-slate-400">
+                    <p className="text-xs text-slate-400 whitespace-pre-line break-words">
                       Memeriksa seluruh file di memori ZIP apakah input atau state bisnis melewati
                       validasi/locking
                     </p>
@@ -810,64 +818,64 @@ export default function ResultsSplitWorkspaceView({
                 </div>
 
                 {deepScanError && (
-                  <div className="p-3 rounded-lg bg-rose-950/50 border border-rose-800 text-xs text-rose-300">
+                  <div className="p-3 rounded-lg bg-rose-950/50 border border-rose-800 text-xs text-rose-300 whitespace-pre-line break-words">
                     {deepScanError}
                   </div>
                 )}
 
                 {selectedFinding.deepScanResult && (
-                  <div className="p-4 rounded-xl bg-[#060D1A] border border-[#00F0FF]/50 space-y-4 text-xs">
-                    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
-                      <span className="font-mono font-bold text-[#00F0FF]">
+                  <div className="p-4 rounded-xl bg-[#060D1A] border border-[#00F0FF]/50 space-y-4 text-xs min-w-0 overflow-hidden">
+                    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3 min-w-0">
+                      <span className="font-mono font-bold text-[#00F0FF] break-words">
                         HASIL DEEP SCAN TAINT ANALYSIS ({selectedFinding.deepScanResult.analyzedAt})
                       </span>
-                      <span className="font-mono font-bold text-rose-400">
+                      <span className="font-mono font-bold text-rose-400 break-words">
                         Verdict: {selectedFinding.deepScanResult.verdict}
                       </span>
                     </div>
 
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 font-mono">
-                      <div className="p-3 rounded-lg bg-[#0B1528] border border-slate-800">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 font-mono min-w-0">
+                      <div className="p-3 rounded-lg bg-[#0B1528] border border-slate-800 min-w-0 overflow-hidden">
                         <div className="text-slate-400 text-[11px]">TAINT SOURCE (SUMBER INPUT)</div>
-                        <div className="text-white mt-0.5">
+                        <div className="text-white mt-0.5 whitespace-pre-line break-words">
                           {selectedFinding.deepScanResult.taintSource}
                         </div>
                       </div>
-                      <div className="p-3 rounded-lg bg-[#0B1528] border border-slate-800">
+                      <div className="p-3 rounded-lg bg-[#0B1528] border border-slate-800 min-w-0 overflow-hidden">
                         <div className="text-slate-400 text-[11px]">
                           TAINT SINK (TITIK EKSEKUSI)
                         </div>
-                        <div className="text-rose-300 mt-0.5">
+                        <div className="text-rose-300 mt-0.5 whitespace-pre-line break-words">
                           {selectedFinding.deepScanResult.taintSink}
                         </div>
                       </div>
                     </div>
 
-                    <div className="space-y-2">
+                    <div className="space-y-2 min-w-0">
                       <div className="font-semibold text-slate-200">
                         Jejak Propagasi Alur Data Lintas File:
                       </div>
                       {selectedFinding.deepScanResult.propagationPath.map((step, i) => (
                         <div
                           key={i}
-                          className="p-3 rounded-lg bg-[#0B1528] border border-slate-800/80 space-y-1"
+                          className="p-3 rounded-lg bg-[#0B1528] border border-slate-800/80 space-y-1 min-w-0 overflow-hidden"
                         >
-                          <div className="flex items-center justify-between font-mono text-[11px]">
-                            <span className="text-[#00F0FF]">
+                          <div className="flex items-center justify-between font-mono text-[11px] min-w-0">
+                            <span className="text-[#00F0FF] break-all">
                               Langkah {i + 1}: {step.file} (Baris {step.line})
                             </span>
                           </div>
-                          <p className="text-slate-300">{step.step}</p>
-                          <pre className="text-[11px] font-mono text-slate-400 bg-[#060D1A] p-2 rounded mt-1 overflow-x-auto">
-                            {step.snippet}
+                          <p className="text-slate-300 whitespace-pre-line break-words">{step.step}</p>
+                          <pre className="text-[11px] font-mono text-slate-400 bg-[#060D1A] p-2 rounded mt-1 max-w-full overflow-x-auto whitespace-pre-wrap break-words">
+                            <code className="block max-w-full break-words">{step.snippet}</code>
                           </pre>
                         </div>
                       ))}
                     </div>
 
-                    <div className="p-3 rounded-lg bg-[#0B1528] border border-slate-800 space-y-1">
+                    <div className="p-3 rounded-lg bg-[#0B1528] border border-slate-800 space-y-1 min-w-0 overflow-hidden">
                       <div className="font-bold text-[#10B981]">Bukti Analisis Lintas File:</div>
-                      <p className="text-slate-300 leading-relaxed">
+                      <p className="text-slate-300 leading-relaxed whitespace-pre-line break-words">
                         {selectedFinding.deepScanResult.crossFileProof}
                       </p>
                     </div>
@@ -879,29 +887,29 @@ export default function ResultsSplitWorkspaceView({
         </div>
 
         {/* RIGHT PANEL (5 Cols): AI Security Copilot Chat with VFS Tool Use */}
-        <div className="lg:col-span-5 bg-[#0B1528] border border-slate-800 rounded-2xl flex flex-col h-[810px] sticky top-20">
+        <div className="lg:col-span-5 min-w-0 overflow-hidden bg-[#0B1528] border border-slate-800 rounded-2xl flex flex-col h-[810px] sticky top-20">
           {/* Copilot Header */}
-          <div className="p-4 border-b border-slate-800 flex items-center justify-between">
-            <div>
-              <h3 className="text-sm font-bold text-white flex items-center gap-2">
-                <FolderSearch className="w-4 h-4 text-[#00F0FF]" />
-                <span>AI Security Copilot (Zero-Day &amp; Logic VFS Tools)</span>
+          <div className="p-4 border-b border-slate-800 flex items-center justify-between gap-3 min-w-0">
+            <div className="min-w-0 flex-1">
+              <h3 className="text-sm font-bold text-white flex items-center gap-2 min-w-0">
+                <FolderSearch className="w-4 h-4 text-[#00F0FF] shrink-0" />
+                <span className="truncate">AI Security Copilot (Zero-Day &amp; Logic VFS Tools)</span>
               </h3>
-              <p className="text-[11px] text-slate-400 font-mono mt-0.5">
+              <p className="text-[11px] text-slate-400 font-mono mt-0.5 break-words">
                 listFiles() · readFile(path) · searchCode(kw) · analyzeBusinessLogic(path)
               </p>
             </div>
-            <span className="text-[11px] font-mono text-[#10B981] truncate max-w-[165px]">
+            <span className="text-[11px] font-mono text-[#10B981] truncate max-w-[165px] shrink-0">
               {getProviderDisplayName(activeProvider)}
             </span>
           </div>
 
           {/* Quick Prompt Starters */}
-          <div className="px-4 py-2.5 bg-[#081020] border-b border-slate-800 space-y-1.5">
+          <div className="px-4 py-2.5 bg-[#081020] border-b border-slate-800 space-y-1.5 min-w-0">
             <div className="text-[11px] text-slate-400 font-medium">
               Uji Pemanggilan Fungsi VFS (Klik untuk bertanya):
             </div>
-            <div className="flex flex-wrap gap-1.5">
+            <div className="flex flex-wrap gap-1.5 min-w-0">
               <button
                 type="button"
                 onClick={() =>
@@ -909,7 +917,7 @@ export default function ResultsSplitWorkspaceView({
                     'Gunakan analyzeBusinessLogic untuk mengaudit celah Race Condition (TOCTOU), nominal negatif, dan Prototype Pollution di backend/pencairan_hibah.js'
                   )
                 }
-                className="text-left px-2.5 py-1.5 rounded-lg bg-[#0E1E38] hover:bg-[#162C50] border border-[#00F0FF]/50 text-[11px] text-[#00F0FF] transition-colors cursor-pointer"
+                className="text-left px-2.5 py-1.5 rounded-lg bg-[#0E1E38] hover:bg-[#162C50] border border-[#00F0FF]/50 text-[11px] text-[#00F0FF] transition-colors cursor-pointer break-words max-w-full"
               >
                 &ldquo;Audit Business Logic &amp; Zero-Day di pencairan_hibah.js&rdquo;
               </button>
@@ -920,7 +928,7 @@ export default function ResultsSplitWorkspaceView({
                     'Coba cek apakah fungsi login di auth.js memanggil middleware sanitasi di file lain?'
                   )
                 }
-                className="text-left px-2.5 py-1.5 rounded-lg bg-[#060D1A] hover:bg-slate-900 border border-slate-700 text-[11px] text-slate-300 transition-colors cursor-pointer"
+                className="text-left px-2.5 py-1.5 rounded-lg bg-[#060D1A] hover:bg-slate-900 border border-slate-700 text-[11px] text-slate-300 transition-colors cursor-pointer break-words max-w-full"
               >
                 &ldquo;Cek apakah login di auth.js memanggil middleware sanitasi?&rdquo;
               </button>
@@ -928,16 +936,16 @@ export default function ResultsSplitWorkspaceView({
           </div>
 
           {/* Chat Messages History */}
-          <div className="flex-1 p-4 space-y-4 overflow-y-auto">
+          <div className="flex-1 min-w-0 p-4 space-y-4 overflow-y-auto overflow-x-hidden">
             {chatMessages.map((msg) => (
               <div
                 key={msg.id}
-                className={`flex flex-col ${
+                className={`flex flex-col min-w-0 w-full ${
                   msg.role === 'user' ? 'items-end' : 'items-start'
                 }`}
               >
                 <div
-                  className={`max-w-[92%] rounded-2xl p-3.5 text-xs space-y-2.5 ${
+                  className={`max-w-[92%] min-w-0 overflow-hidden rounded-2xl p-3.5 text-xs space-y-2.5 ${
                     msg.role === 'user'
                       ? 'bg-[#00F0FF] text-[#060D1A] font-medium'
                       : 'bg-[#060D1A] border border-slate-800 text-slate-200'
@@ -945,13 +953,13 @@ export default function ResultsSplitWorkspaceView({
                 >
                   {/* Display VFS Function Call Traces if executed */}
                   {msg.toolCalls && msg.toolCalls.length > 0 && (
-                    <div className="p-2.5 rounded-lg bg-[#0B1528] border border-[#00F0FF]/40 space-y-1.5 font-mono text-[11px]">
+                    <div className="p-2.5 rounded-lg bg-[#0B1528] border border-[#00F0FF]/40 space-y-1.5 font-mono text-[11px] min-w-0 overflow-hidden">
                       <div className="text-[#00F0FF] font-bold flex items-center gap-1.5">
-                        <Terminal className="w-3.5 h-3.5" />
+                        <Terminal className="w-3.5 h-3.5 shrink-0" />
                         <span>Eksekusi VFS Tool oleh AI:</span>
                       </div>
                       {msg.toolCalls.map((tc, i) => (
-                        <div key={i} className="text-slate-300">
+                        <div key={i} className="text-slate-300 whitespace-pre-line break-words min-w-0">
                           <span className="text-[#10B981]">{tc.toolName}</span>(
                           {Object.entries(tc.args)
                             .map(([k, v]) => `${k}="${v}"`)
@@ -962,10 +970,74 @@ export default function ResultsSplitWorkspaceView({
                     </div>
                   )}
 
-                  <div className="markdown-body leading-relaxed space-y-2">
+                  <div className="markdown-body min-w-0 max-w-full overflow-hidden leading-relaxed space-y-2 whitespace-pre-line break-words">
                     <Markdown
                       urlTransform={safeMarkdownUrlTransform}
                       components={{
+                        p: ({ children, ...props }) => (
+                          <p className="whitespace-pre-line break-words leading-relaxed" {...props}>
+                            {children}
+                          </p>
+                        ),
+                        ul: ({ children, ...props }) => (
+                          <ul className="list-disc pl-4 space-y-1 min-w-0" {...props}>
+                            {children}
+                          </ul>
+                        ),
+                        ol: ({ children, ...props }) => (
+                          <ol className="list-decimal pl-4 space-y-1 min-w-0" {...props}>
+                            {children}
+                          </ol>
+                        ),
+                        li: ({ children, ...props }) => (
+                          <li className="whitespace-pre-line break-words" {...props}>
+                            {children}
+                          </li>
+                        ),
+                        blockquote: ({ children, ...props }) => (
+                          <blockquote
+                            className="border-l-2 border-[#00F0FF]/50 pl-3 text-slate-300 italic whitespace-pre-line break-words min-w-0"
+                            {...props}
+                          >
+                            {children}
+                          </blockquote>
+                        ),
+                        pre: ({ children, ...props }) => (
+                          <pre
+                            className="my-2 p-3 rounded-lg bg-[#0B1528] border border-slate-800 text-[11px] font-mono text-slate-200 max-w-full overflow-x-auto whitespace-pre-wrap break-words"
+                            {...props}
+                          >
+                            {children}
+                          </pre>
+                        ),
+                        code: ({ className, children, ...props }) => {
+                          const isBlock = Boolean(className) || String(children).includes('\n');
+                          if (isBlock) {
+                            return (
+                              <code
+                                className={`font-mono text-[11px] block max-w-full overflow-x-auto whitespace-pre-wrap break-words ${className || ''}`}
+                                {...props}
+                              >
+                                {children}
+                              </code>
+                            );
+                          }
+                          return (
+                            <code
+                              className="font-mono text-[11px] px-1 py-0.5 rounded bg-[#0B1528] text-[#00F0FF] max-w-full break-all"
+                              {...props}
+                            >
+                              {children}
+                            </code>
+                          );
+                        },
+                        table: ({ children, ...props }) => (
+                          <div className="max-w-full overflow-x-auto my-2 rounded-lg border border-slate-800">
+                            <table className="w-full text-left border-collapse text-[11px]" {...props}>
+                              {children}
+                            </table>
+                          </div>
+                        ),
                         a: ({ href, children, ...props }) => {
                           const safeHref = safeMarkdownUrlTransform(href || '');
                           if (!safeHref) {
@@ -997,9 +1069,11 @@ export default function ResultsSplitWorkspaceView({
             ))}
 
             {isChatLoading && (
-              <div className="flex items-center gap-2 text-xs font-mono text-[#00F0FF] p-3 rounded-xl bg-[#060D1A] border border-slate-800">
-                <Loader2 className="w-4 h-4 animate-spin" />
-                <span>AI sedang menjalankan VFS Tools &amp; menganalisis logika kode...</span>
+              <div className="flex items-center gap-2 text-xs font-mono text-[#00F0FF] p-3 rounded-xl bg-[#060D1A] border border-slate-800 min-w-0">
+                <Loader2 className="w-4 h-4 animate-spin shrink-0" />
+                <span className="min-w-0 break-words">
+                  AI sedang menjalankan VFS Tools &amp; menganalisis logika kode...
+                </span>
               </div>
             )}
           </div>
@@ -1010,19 +1084,19 @@ export default function ResultsSplitWorkspaceView({
               e.preventDefault();
               handleSendChat();
             }}
-            className="p-3.5 border-t border-slate-800 bg-[#081020] flex items-center gap-2"
+            className="p-3.5 border-t border-slate-800 bg-[#081020] flex items-center gap-2 min-w-0"
           >
             <input
               type="text"
               value={chatInput}
               onChange={(e) => setChatInput(e.target.value)}
               placeholder="Tanyakan celah Business Logic, Zero-Day, atau hubungan antar file..."
-              className="flex-1 px-3.5 py-2.5 text-xs bg-[#060D1A] border border-slate-700 rounded-xl text-white focus:outline-none focus:border-[#00F0FF]"
+              className="flex-1 min-w-0 px-3.5 py-2.5 text-xs bg-[#060D1A] border border-slate-700 rounded-xl text-white focus:outline-none focus:border-[#00F0FF]"
             />
             <button
               type="submit"
               disabled={isChatLoading || !chatInput.trim()}
-              className="p-2.5 bg-[#00F0FF] hover:bg-[#00F0FF]/90 text-[#060D1A] rounded-xl transition-colors cursor-pointer disabled:opacity-50"
+              className="p-2.5 bg-[#00F0FF] hover:bg-[#00F0FF]/90 text-[#060D1A] rounded-xl transition-colors cursor-pointer disabled:opacity-50 shrink-0"
             >
               <Send className="w-4 h-4" />
             </button>
@@ -1191,19 +1265,19 @@ export default function ResultsSplitWorkspaceView({
                   {f.filePath}:{f.lineStart}
                 </span>
               </div>
-              <p>
+              <p className="whitespace-pre-line break-words">
                 <strong>Dampak Eksploitasi:</strong> {f.exploitationImpact}
               </p>
-              <div>
+              <div className="min-w-0">
                 <strong>Kode Rentan:</strong>
-                <pre className="bg-slate-100 p-2 rounded font-mono text-[10px] overflow-x-auto mt-1">
-                  {f.vulnerableCode}
+                <pre className="bg-slate-100 p-2 rounded font-mono text-[10px] max-w-full overflow-x-auto whitespace-pre-wrap break-words mt-1">
+                  <code className="block max-w-full break-words">{f.vulnerableCode}</code>
                 </pre>
               </div>
-              <div>
+              <div className="min-w-0">
                 <strong>Rekomendasi Kode Aman (Secure Patch):</strong>
-                <pre className="bg-slate-100 p-2 rounded font-mono text-[10px] overflow-x-auto mt-1">
-                  {f.securePatch}
+                <pre className="bg-slate-100 p-2 rounded font-mono text-[10px] max-w-full overflow-x-auto whitespace-pre-wrap break-words mt-1">
+                  <code className="block max-w-full break-words">{f.securePatch}</code>
                 </pre>
               </div>
             </div>
