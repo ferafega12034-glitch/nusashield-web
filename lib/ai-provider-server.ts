@@ -15,6 +15,50 @@ export interface UnifiedToolDefinition {
 }
 
 const UPSTREAM_REQUEST_TIMEOUT_MS = 45_000;
+const CHAT_TOTAL_DEADLINE_MS = 48_000;
+
+function withDeadline<T>(promise: Promise<T>, timeoutMs: number, timeoutMessage: string): Promise<T> {
+  if (timeoutMs <= 0) {
+    return Promise.reject(new Error(timeoutMessage));
+  }
+  return new Promise<T>((resolve, reject) => {
+    const timer = setTimeout(() => {
+      reject(new Error(timeoutMessage));
+    }, timeoutMs);
+    promise.then(
+      (value) => {
+        clearTimeout(timer);
+        resolve(value);
+      },
+      (err) => {
+        clearTimeout(timer);
+        reject(err);
+      }
+    );
+  });
+}
+
+function shouldFallbackToPublicGemini(targetModel: string, err: unknown): boolean {
+  if (targetModel === 'gemini-2.5-flash') return false;
+  const lowerModel = targetModel.toLowerCase();
+  const isAliasModel =
+    lowerModel.includes('hydrogen') ||
+    lowerModel.includes('neon') ||
+    lowerModel.includes('carbon') ||
+    lowerModel.includes('argon');
+  if (!isAliasModel) return false;
+  const msg = (err instanceof Error ? err.message : String(err)).toLowerCase();
+  return (
+    msg.includes('404') ||
+    msg.includes('400') ||
+    msg.includes('403') ||
+    msg.includes('not found') ||
+    msg.includes('not supported') ||
+    msg.includes('invalid') ||
+    msg.includes('thinking') ||
+    msg.includes('permission')
+  );
+}
 
 function isPrivateOrReservedIp(ipRaw: string): boolean {
   const ip = ipRaw.toLowerCase().trim();
@@ -303,45 +347,49 @@ export async function generateUnifiedJson<T = Record<string, unknown>>(params: {
         apiKey: config.apiKey,
         httpOptions: { headers: { 'User-Agent': 'aistudio-build' } },
       });
-      targetModel = config.modelId || 'gemini-4-hydrogen';
+      targetModel = config.modelId || (process.env.VERCEL ? 'gemini-2.5-flash' : 'gemini-4-hydrogen');
     } else {
       ai = getServerGeminiClient();
       const resolved = resolveGeminiModelAndThinking(config.modelId, config.thinkingMode);
       targetModel = resolved.model;
       thinkingLevel = resolved.thinkingLevel;
       resolvedModeLabel = resolved.modeLabel;
-      useThinking = true;
+      useThinking = Boolean(thinkingLevel);
     }
 
     let response;
     try {
-      response = await ai.models.generateContent({
-        model: targetModel,
-        contents: params.prompt,
-        config: {
-          ...(params.systemInstruction ? { systemInstruction: params.systemInstruction } : {}),
-          ...(useThinking && thinkingLevel ? { thinkingConfig: { thinkingLevel } } : {}),
-          responseMimeType: 'application/json',
-          ...(params.geminiResponseSchema ? { responseSchema: params.geminiResponseSchema } : {}),
-        },
-      });
-    } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : String(err);
-      if (
-        targetModel === 'gemini-4-hydrogen' &&
-        (msg.includes('404') || msg.toLowerCase().includes('not found') || msg.toLowerCase().includes('not supported'))
-      ) {
-        targetModel = 'gemini-2.5-flash';
-        resolvedModeLabel = 'Fallback Public Model';
-        response = await ai.models.generateContent({
+      response = await withDeadline(
+        ai.models.generateContent({
           model: targetModel,
           contents: params.prompt,
           config: {
             ...(params.systemInstruction ? { systemInstruction: params.systemInstruction } : {}),
+            ...(useThinking && thinkingLevel ? { thinkingConfig: { thinkingLevel } } : {}),
             responseMimeType: 'application/json',
             ...(params.geminiResponseSchema ? { responseSchema: params.geminiResponseSchema } : {}),
           },
-        });
+        }),
+        UPSTREAM_REQUEST_TIMEOUT_MS,
+        'Permintaan ke Google Gemini melebihi batas waktu server (45 detik). Coba gunakan mode Cepat atau ulangi kembali.'
+      );
+    } catch (err: unknown) {
+      if (shouldFallbackToPublicGemini(targetModel, err)) {
+        targetModel = 'gemini-2.5-flash';
+        resolvedModeLabel = 'Fallback Public Model';
+        response = await withDeadline(
+          ai.models.generateContent({
+            model: targetModel,
+            contents: params.prompt,
+            config: {
+              ...(params.systemInstruction ? { systemInstruction: params.systemInstruction } : {}),
+              responseMimeType: 'application/json',
+              ...(params.geminiResponseSchema ? { responseSchema: params.geminiResponseSchema } : {}),
+            },
+          }),
+          UPSTREAM_REQUEST_TIMEOUT_MS,
+          'Permintaan fallback ke Google Gemini melebihi batas waktu server (45 detik).'
+        );
       } else {
         throw err;
       }
@@ -503,47 +551,53 @@ export async function generateUnifiedChatWithTools(params: {
         apiKey: config.apiKey,
         httpOptions: { headers: { 'User-Agent': 'aistudio-build' } },
       });
-      targetModel = config.modelId || 'gemini-4-hydrogen';
+      targetModel = config.modelId || (process.env.VERCEL ? 'gemini-2.5-flash' : 'gemini-4-hydrogen');
     } else {
       ai = getServerGeminiClient();
       const resolved = resolveGeminiModelAndThinking(config.modelId, config.thinkingMode);
       targetModel = resolved.model;
       thinkingLevel = resolved.thinkingLevel;
       resolvedModeLabel = resolved.modeLabel;
-      useThinking = true;
+      useThinking = Boolean(thinkingLevel);
     }
 
     const tools = [{ functionDeclarations: toGeminiFunctionDeclarations(params.toolDefinitions) }];
     const contents: Content[] = [{ role: 'user', parts: [{ text: params.userMessage }] }];
+    const deadlineAt = Date.now() + CHAT_TOTAL_DEADLINE_MS;
+    const remainingBudget = () => Math.max(5_000, deadlineAt - Date.now());
 
     let currentResponse;
     try {
-      currentResponse = await ai.models.generateContent({
-        model: targetModel,
-        contents,
-        config: {
-          systemInstruction: params.systemInstruction,
-          ...(useThinking && thinkingLevel ? { thinkingConfig: { thinkingLevel } } : {}),
-          tools,
-        },
-      });
-    } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : String(err);
-      if (
-        targetModel === 'gemini-4-hydrogen' &&
-        (msg.includes('404') || msg.toLowerCase().includes('not found') || msg.toLowerCase().includes('not supported'))
-      ) {
-        targetModel = 'gemini-2.5-flash';
-        resolvedModeLabel = 'Fallback Public Model';
-        useThinking = false;
-        currentResponse = await ai.models.generateContent({
+      currentResponse = await withDeadline(
+        ai.models.generateContent({
           model: targetModel,
           contents,
           config: {
             systemInstruction: params.systemInstruction,
+            ...(useThinking && thinkingLevel ? { thinkingConfig: { thinkingLevel } } : {}),
             tools,
           },
-        });
+        }),
+        remainingBudget(),
+        'AI Copilot melewati batas waktu respons server. Gunakan mode Cepat atau ulangi pertanyaan Anda.'
+      );
+    } catch (err: unknown) {
+      if (shouldFallbackToPublicGemini(targetModel, err)) {
+        targetModel = 'gemini-2.5-flash';
+        resolvedModeLabel = 'Fallback Public Model';
+        useThinking = false;
+        currentResponse = await withDeadline(
+          ai.models.generateContent({
+            model: targetModel,
+            contents,
+            config: {
+              systemInstruction: params.systemInstruction,
+              tools,
+            },
+          }),
+          remainingBudget(),
+          'AI Copilot (fallback) melewati batas waktu respons server.'
+        );
       } else {
         throw err;
       }
@@ -553,7 +607,8 @@ export async function generateUnifiedChatWithTools(params: {
     while (
       currentResponse.functionCalls &&
       currentResponse.functionCalls.length > 0 &&
-      loopCount < 4
+      loopCount < 3 &&
+      Date.now() < deadlineAt - 4_000
     ) {
       loopCount++;
       const modelTurnContent = currentResponse.candidates?.[0]?.content;
@@ -583,15 +638,19 @@ export async function generateUnifiedChatWithTools(params: {
 
       contents.push({ role: 'user', parts: responseParts });
 
-      currentResponse = await ai.models.generateContent({
-        model: targetModel,
-        contents,
-        config: {
-          systemInstruction: params.systemInstruction,
-          ...(useThinking && thinkingLevel ? { thinkingConfig: { thinkingLevel } } : {}),
-          tools,
-        },
-      });
+      currentResponse = await withDeadline(
+        ai.models.generateContent({
+          model: targetModel,
+          contents,
+          config: {
+            systemInstruction: params.systemInstruction,
+            ...(useThinking && thinkingLevel ? { thinkingConfig: { thinkingLevel } } : {}),
+            tools,
+          },
+        }),
+        remainingBudget(),
+        'AI Copilot melewati batas waktu saat memproses hasil fungsi VFS.'
+      );
     }
 
     return {
