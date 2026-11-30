@@ -28,6 +28,7 @@ import {
   CopilotMessage,
   DeepScanAnalysis,
   UserSession,
+  VFSToolCallTrace,
   VirtualFile,
 } from '@/lib/types';
 import { calculateSecurityScore } from '@/lib/sast-engines';
@@ -36,6 +37,7 @@ import {
   generateMarkdownReport,
   sanitizeReportFilename,
 } from '@/lib/report-generator';
+import { parseApiJsonResponse } from '@/lib/utils';
 import {
   getProviderDisplayName,
   getProviderShortBadge,
@@ -199,8 +201,11 @@ export default function ResultsSplitWorkspaceView({
           providerConfig: activeProvider,
         }),
       });
-      const data = await response.json();
-      if (!response.ok || data.error) {
+      const data = await parseApiJsonResponse<{
+        deepScanResult?: DeepScanAnalysis;
+        error?: string;
+      }>(response, 'Gagal menjalankan Deep Scan AI.');
+      if (data.error || !data.deepScanResult) {
         throw new Error(data.error || 'Gagal menjalankan Deep Scan AI.');
       }
 
@@ -234,8 +239,12 @@ export default function ResultsSplitWorkspaceView({
           providerConfig: activeProvider,
         }),
       });
-      const data = await response.json();
-      if (!response.ok || data.error) {
+      const data = await parseApiJsonResponse<{
+        newFindings?: AuditFinding[];
+        hunterSummary?: string;
+        error?: string;
+      }>(response, 'Gagal menjalankan AI Zero-Day Hunter.');
+      if (data.error) {
         throw new Error(data.error || 'Gagal menjalankan AI Zero-Day Hunter.');
       }
 
@@ -289,15 +298,21 @@ export default function ResultsSplitWorkspaceView({
         }),
       });
 
-      const data = await response.json();
-      if (!response.ok || data.error) {
+      const data = await parseApiJsonResponse<{
+        reply?: string;
+        toolCalls?: VFSToolCallTrace[];
+        error?: string;
+      }>(response, 'Gagal memproses pesan Copilot.');
+      if (data.error) {
         throw new Error(data.error || 'Gagal memproses pesan Copilot.');
       }
 
       const botMsg: CopilotMessage = {
         id: `MSG-BOT-${Date.now()}`,
         role: 'assistant',
-        content: data.reply,
+        content:
+          data.reply ||
+          'Analisis VFS selesai dilakukan. Silakan lihat bukti pemanggilan fungsi di atas.',
         timestamp: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }),
         toolCalls: data.toolCalls,
       };
