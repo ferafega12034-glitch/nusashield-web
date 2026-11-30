@@ -24,6 +24,7 @@ import {
   getProviderDisplayName,
 } from '@/lib/ai-providers-catalog';
 import { AIProviderConfig, AIProviderId } from '@/lib/types';
+import { parseApiJsonResponse } from '@/lib/utils';
 import ProviderDocsModal, { DocTabId } from '@/components/ProviderDocsModal';
 
 interface AIProviderManagerPanelProps {
@@ -139,8 +140,14 @@ export default function AIProviderManagerPanel({
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ providerConfig: candidate }),
       });
-      const data = await res.json();
-      if (!res.ok || !data.ok) {
+      const data = await parseApiJsonResponse<{
+        ok?: boolean;
+        latencyMs?: number;
+        providerUsed?: string;
+        message?: string;
+        error?: string;
+      }>(res, 'Koneksi gagal diverifikasi.');
+      if (!data.ok) {
         setTestResult({
           ok: false,
           message: data.error || 'Koneksi gagal diverifikasi.',
