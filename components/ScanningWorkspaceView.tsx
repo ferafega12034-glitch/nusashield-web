@@ -78,24 +78,24 @@ export default function ScanningWorkspaceView({
   const progressPercent = Math.min(100, Math.round((currentStep / 5) * 100));
 
   return (
-    <div className="max-w-[1380px] mx-auto px-6 py-10 space-y-8">
+    <div className="max-w-[1380px] w-full min-w-0 mx-auto px-4 sm:px-6 py-10 space-y-8 overflow-x-hidden">
       {/* Header Progress */}
-      <div className="bg-[#0B1528] border border-slate-800 rounded-2xl p-6 sm:p-8 space-y-6">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div className="space-y-1">
-            <div className="text-xs font-mono text-[#00F0FF]">
+      <div className="bg-[#0B1528] border border-slate-800 rounded-2xl p-6 sm:p-8 space-y-6 min-w-0 overflow-hidden">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 min-w-0">
+          <div className="space-y-1 min-w-0 flex-1">
+            <div className="text-xs font-mono text-[#00F0FF] break-words">
               HYBRID SAST + BUSINESS LOGIC &amp; ZERO-DAY AI HUNTER · IN-MEMORY SANDBOX
             </div>
-            <h2 className="text-2xl font-bold text-white">
-              Memindai Proyek: <span className="font-mono text-[#00F0FF]">{projectName}</span>
+            <h2 className="text-2xl font-bold text-white break-words">
+              Memindai Proyek: <span className="font-mono text-[#00F0FF] break-all">{projectName}</span>
             </h2>
-            <p className="text-xs text-slate-400 font-mono tabular-nums">
+            <p className="text-xs text-slate-400 font-mono tabular-nums break-words">
               {totalFiles} file kode sumber · {totalLines.toLocaleString('id-ID')} baris kode
               dianalisis di memori browser
             </p>
           </div>
 
-          <div className="text-right font-mono tabular-nums">
+          <div className="text-right font-mono tabular-nums shrink-0">
             <div className="text-3xl font-bold text-[#00F0FF]">{progressPercent}%</div>
             <div className="text-xs text-slate-400">Langkah {Math.min(5, currentStep)} dari 5</div>
           </div>
@@ -110,7 +110,7 @@ export default function ScanningWorkspaceView({
         </div>
 
         {/* 5 Step Cards */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5 min-w-0">
           {steps.map((step) => {
             const Icon = step.icon;
             const isCompleted = currentStep > step.num;
@@ -119,7 +119,7 @@ export default function ScanningWorkspaceView({
             return (
               <div
                 key={step.num}
-                className={`p-4 rounded-xl border transition-all flex flex-col justify-between ${
+                className={`p-4 rounded-xl border transition-all flex flex-col justify-between min-w-0 overflow-hidden ${
                   isCurrent
                     ? 'bg-[#0E1E38] border-[#00F0FF] shadow-[0_0_20px_rgba(0,240,255,0.12)]'
                     : isCompleted
@@ -127,11 +127,11 @@ export default function ScanningWorkspaceView({
                     : 'bg-[#060D1A]/60 border-slate-800/80 opacity-60'
                 }`}
               >
-                <div>
-                  <div className="flex items-center justify-between mb-2.5">
-                    <div className="flex items-center gap-2">
+                <div className="min-w-0">
+                  <div className="flex items-center justify-between mb-2.5 gap-2">
+                    <div className="flex items-center gap-2 min-w-0">
                       <Icon
-                        className={`w-4 h-4 ${
+                        className={`w-4 h-4 shrink-0 ${
                           isCurrent
                             ? 'text-[#00F0FF]'
                             : isCompleted
@@ -139,21 +139,21 @@ export default function ScanningWorkspaceView({
                             : 'text-slate-500'
                         }`}
                       />
-                      <span className="text-[11px] font-mono text-slate-400">
+                      <span className="text-[11px] font-mono text-slate-400 truncate">
                         TAHAP 0{step.num}
                       </span>
                     </div>
                     {isCompleted ? (
-                      <CheckCircle2 className="w-4 h-4 text-[#10B981]" />
+                      <CheckCircle2 className="w-4 h-4 text-[#10B981] shrink-0" />
                     ) : isCurrent ? (
-                      <Loader2 className="w-4 h-4 text-[#00F0FF] animate-spin" />
+                      <Loader2 className="w-4 h-4 text-[#00F0FF] animate-spin shrink-0" />
                     ) : (
-                      <Shield className="w-4 h-4 text-slate-600" />
+                      <Shield className="w-4 h-4 text-slate-600 shrink-0" />
                     )}
                   </div>
 
-                  <h3 className="text-xs font-bold text-white mb-1">{step.title}</h3>
-                  <p className="text-[11px] text-slate-400 leading-relaxed mb-3">
+                  <h3 className="text-xs font-bold text-white mb-1 break-words">{step.title}</h3>
+                  <p className="text-[11px] text-slate-400 leading-relaxed mb-3 whitespace-pre-line break-words">
                     {step.subtitle}
                   </p>
                 </div>
@@ -179,18 +179,20 @@ export default function ScanningWorkspaceView({
       </div>
 
       {/* Interactive Terminal Output */}
-      <div className="bg-[#050A14] border border-slate-800 rounded-2xl overflow-hidden">
-        <div className="px-5 py-3 bg-[#0B1528] border-b border-slate-800 flex items-center justify-between">
-          <div className="flex items-center gap-2 text-xs font-mono text-slate-300">
-            <Terminal className="w-4 h-4 text-[#00F0FF]" />
-            <span>nusashield-sast-cli — Real-Time Hybrid &amp; Zero-Day Audit Console</span>
+      <div className="bg-[#050A14] border border-slate-800 rounded-2xl overflow-hidden min-w-0">
+        <div className="px-5 py-3 bg-[#0B1528] border-b border-slate-800 flex items-center justify-between gap-3 min-w-0">
+          <div className="flex items-center gap-2 text-xs font-mono text-slate-300 min-w-0">
+            <Terminal className="w-4 h-4 text-[#00F0FF] shrink-0" />
+            <span className="truncate">
+              nusashield-sast-cli — Real-Time Hybrid &amp; Zero-Day Audit Console
+            </span>
           </div>
-          <span className="text-xs font-mono text-slate-400 tabular-nums">
+          <span className="text-xs font-mono text-slate-400 tabular-nums shrink-0">
             {logs.length} baris log terekam
           </span>
         </div>
 
-        <div className="p-5 font-mono text-xs space-y-2 max-h-[380px] overflow-y-auto">
+        <div className="p-5 font-mono text-xs space-y-2 max-h-[380px] overflow-y-auto overflow-x-hidden min-w-0">
           {logs.map((log) => {
             const levelColor =
               log.level === 'error'
@@ -202,10 +204,15 @@ export default function ScanningWorkspaceView({
                 : 'text-slate-300';
 
             return (
-              <div key={log.id} className="flex items-start gap-3 leading-relaxed">
+              <div
+                key={log.id}
+                className="flex flex-col sm:flex-row sm:items-start gap-1 sm:gap-3 leading-relaxed min-w-0"
+              >
                 <span className="text-slate-500 shrink-0 tabular-nums">[{log.timestamp}]</span>
-                <span className="text-[#00F0FF] shrink-0 w-44">[{log.engine}]</span>
-                <span className={levelColor}>{log.message}</span>
+                <span className="text-[#00F0FF] shrink-0 sm:w-44">[{log.engine}]</span>
+                <span className={`${levelColor} min-w-0 flex-1 whitespace-pre-line break-words`}>
+                  {log.message}
+                </span>
               </div>
             );
           })}
