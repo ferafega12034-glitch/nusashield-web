@@ -44,6 +44,7 @@ import {
   setSessionStorageItem,
   useSessionStorageString,
 } from '@/lib/client-storage';
+import { parseApiJsonResponse } from '@/lib/utils';
 
 const CUSTOM_PROVIDERS_SESSION_KEY = 'nusashield_byok_providers_v1';
 const ACTIVE_PROVIDER_ID_SESSION_KEY = 'nusashield_active_provider_id_v1';
@@ -402,11 +403,16 @@ function NusaShieldAppContent() {
           projectName,
         }),
       });
-      const data = await response.json();
+      const data = await parseApiJsonResponse<{
+        findings?: AuditFinding[];
+        executiveSummary?: string;
+        providerUsed?: string;
+        error?: string;
+      }>(response, 'Gagal menjalankan Single-Batch AI Triage.');
 
-      if (response.ok && Array.isArray(data.findings) && data.findings.length > 0) {
+      if (Array.isArray(data.findings) && data.findings.length > 0) {
         finalFindings = data.findings;
-        finalSummary = data.executiveSummary;
+        finalSummary = data.executiveSummary || '';
         const aiHunterCount = finalFindings.filter(
           (f) => f.engine === 'AI_ZERO_DAY_HUNTER'
         ).length;
