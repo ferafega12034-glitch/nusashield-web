@@ -21,7 +21,7 @@ export async function POST(req: NextRequest) {
     const findingList = sanitizeFindingsInput<AuditFinding>(body.finding ? [body.finding] : []);
     const finding = findingList[0];
     const files = sanitizeVirtualFiles(body.files);
-    const modelChoice = sanitizeShortString(body.model, 160, 'gemini-4-hydrogen');
+    const modelChoice = sanitizeShortString(body.model, 160, 'openrouter/free');
     const providerConfig = sanitizeProviderConfigInput(body.providerConfig);
 
     if (!finding) {
