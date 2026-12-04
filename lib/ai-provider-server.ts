@@ -328,11 +328,15 @@ async function resolveOpenAICompatibleEndpoint(config: AIProviderConfig): Promis
   return `${safeBase}/chat/completions`;
 }
 
+function stripThinkBlocks(text: string): string {
+  return text.replace(/<think>[\s\S]*?<\/think>/gi, '').trim();
+}
+
 /**
- * Mengekstrak objek JSON valid dari respons LLM (mendukung markdown code fence).
+ * Mengekstrak objek JSON valid dari respons LLM (mendukung markdown code fence dan reasoning <think>).
  */
 export function parseStrictJson<T = Record<string, unknown>>(rawText: string): T {
-  const trimmed = (rawText || '').trim();
+  const trimmed = stripThinkBlocks(rawText || '');
   if (!trimmed) {
     throw new Error('Model AI mengembalikan respons kosong.');
   }
@@ -364,10 +368,26 @@ function sanitizeUpstreamSnippet(rawText: string): string {
     .trim();
 }
 
+function getOpenRouterReferer(): string {
+  const appUrl = process.env.APP_URL?.trim();
+  if (appUrl && /^https?:\/\//i.test(appUrl)) return appUrl;
+  const vercelUrl = process.env.VERCEL_URL?.trim();
+  if (vercelUrl) return `https://${vercelUrl}`;
+  return 'https://nusashield-sast.local';
+}
+
+function shouldFallbackServerOpenRouter(status: number, currentModel: string): boolean {
+  if (currentModel === 'openrouter/free') return false;
+  return status === 402 || status === 404 || status === 429 || status === 502 || status === 503;
+}
+
 function buildProviderErrorMessage(providerName: string, status: number, bodyText: string): string {
   const snippet = sanitizeUpstreamSnippet(bodyText);
   if (status === 401 || status === 403) {
     return `Autentikasi ditolak oleh ${providerName} (HTTP ${status}). Pastikan API Key Anda valid dan memiliki izin model yang dipilih.`;
+  }
+  if (status === 402) {
+    return `Saldo kredit pada ${providerName} tidak mencukupi (HTTP 402). Isi kredit akun atau gunakan model gratis seperti openrouter/free.`;
   }
   if (status === 404) {
     return `Model atau endpoint tidak ditemukan pada ${providerName} (HTTP 404). Periksa kembali Model ID dan Base URL Anda.`;
@@ -378,24 +398,64 @@ function buildProviderErrorMessage(providerName: string, status: number, bodyTex
   return `Provider ${providerName} mengembalikan error HTTP ${status}: ${snippet || 'Permintaan gagal.'}`;
 }
 
+interface NormalizedServerConfig extends AIProviderConfig {
+  isServerDefault?: boolean;
+}
+
 function normalizeProviderConfig(
   providerConfig?: Partial<AIProviderConfig> | null,
-  modelFallback = 'gemini-4-hydrogen'
-): AIProviderConfig {
+  modelFallback = 'openrouter/free'
+): NormalizedServerConfig {
   if (!providerConfig || !providerConfig.provider || providerConfig.provider === 'server_default') {
     const inferredMode: 'fast' | 'deep' =
       providerConfig?.thinkingMode === 'deep' ||
+      providerConfig?.id === 'builtin-openrouter-deep' ||
       providerConfig?.id === 'builtin-gemini-deep' ||
       providerConfig?.id === 'builtin-gemini-pro'
         ? 'deep'
         : 'fast';
-    return {
-      id: String(providerConfig?.id || 'builtin-gemini-fast'),
-      label: String(providerConfig?.label || 'Bawaan Server (Gemini Gratis)'),
-      provider: 'server_default',
-      modelId: providerConfig?.modelId || modelFallback,
-      thinkingMode: inferredMode,
-    };
+
+    const openRouterKey = process.env.OPENROUTER_API_KEY?.trim();
+    if (openRouterKey) {
+      const envOverride =
+        inferredMode === 'deep'
+          ? process.env.OPENROUTER_DEEP_MODEL?.trim()
+          : process.env.OPENROUTER_MODEL?.trim();
+      const candidateFromUi =
+        providerConfig?.modelId && providerConfig.modelId.includes('/')
+          ? providerConfig.modelId.trim()
+          : '';
+      const resolvedModel = envOverride || candidateFromUi || 'openrouter/free';
+
+      return {
+        id: String(providerConfig?.id || 'builtin-openrouter-fast'),
+        label:
+          inferredMode === 'deep'
+            ? 'OpenRouter Mendalam (Gratis)'
+            : 'OpenRouter Cepat (Gratis)',
+        provider: 'openrouter',
+        modelId: resolvedModel,
+        apiKey: openRouterKey,
+        thinkingMode: inferredMode,
+        isServerDefault: true,
+      };
+    }
+
+    // Fallback khusus sandbox preview lokal bila OPENROUTER_API_KEY belum diisi tetapi GEMINI_API_KEY tersedia
+    if (!process.env.VERCEL && process.env.GEMINI_API_KEY?.trim()) {
+      return {
+        id: String(providerConfig?.id || 'builtin-gemini-fast'),
+        label: 'Bawaan Server (Gemini Preview)',
+        provider: 'server_default',
+        modelId: providerConfig?.modelId || modelFallback,
+        thinkingMode: inferredMode,
+        isServerDefault: true,
+      };
+    }
+
+    throw new Error(
+      'OPENROUTER_API_KEY belum diatur di Environment Variables server (Vercel / .env). Tambahkan OPENROUTER_API_KEY di Vercel Project Settings -> Environment Variables lalu Redeploy, atau pilih API Key Pribadi (BYOK).'
+    );
   }
 
   const allowedProviders = new Set([
@@ -550,30 +610,48 @@ export async function generateUnifiedJson<T = Record<string, unknown>>(params: {
   };
 
   if (config.provider === 'openrouter') {
-    headers['HTTP-Referer'] = 'https://nusashield-sast.local';
+    headers['HTTP-Referer'] = getOpenRouterReferer();
     headers['X-Title'] = 'NusaShield AI-SAST';
   }
 
-  const reqBody: Record<string, unknown> = {
-    model: config.modelId,
-    messages: [
-      { role: 'system', content: strictJsonSystem },
-      { role: 'user', content: params.prompt },
-    ],
+  let activeModel = config.modelId;
+  const buildReqBody = (modelName: string) => {
+    const body: Record<string, unknown> = {
+      model: modelName,
+      messages: [
+        { role: 'system', content: strictJsonSystem },
+        { role: 'user', content: params.prompt },
+      ],
+    };
+    if (config.provider === 'openai' && /^gpt-/i.test(modelName)) {
+      body.response_format = { type: 'json_object' };
+    }
+    return body;
   };
 
-  // Beberapa model reasoning (o1/o3) tidak mendukung response_format tertentu, aktifkan secara aman untuk gpt-4/openrouter
-  if (config.provider === 'openai' && /^gpt-/i.test(config.modelId)) {
-    reqBody.response_format = { type: 'json_object' };
-  }
-
-  const res = await fetch(endpoint, {
+  let res = await fetch(endpoint, {
     method: 'POST',
     redirect: 'error',
     signal: AbortSignal.timeout(UPSTREAM_REQUEST_TIMEOUT_MS),
     headers,
-    body: JSON.stringify(reqBody),
+    body: JSON.stringify(buildReqBody(activeModel)),
   });
+
+  if (
+    !res.ok &&
+    config.isServerDefault &&
+    config.provider === 'openrouter' &&
+    shouldFallbackServerOpenRouter(res.status, activeModel)
+  ) {
+    activeModel = 'openrouter/free';
+    res = await fetch(endpoint, {
+      method: 'POST',
+      redirect: 'error',
+      signal: AbortSignal.timeout(UPSTREAM_REQUEST_TIMEOUT_MS),
+      headers,
+      body: JSON.stringify(buildReqBody(activeModel)),
+    });
+  }
 
   if (!res.ok) {
     const errText = await res.text();
@@ -585,7 +663,7 @@ export async function generateUnifiedJson<T = Record<string, unknown>>(params: {
 
   return {
     data: parseStrictJson<T>(contentText),
-    providerUsed: `${config.label || config.provider} (${config.modelId})`,
+    providerUsed: `${config.label || config.provider} (${activeModel})`,
   };
 }
 
@@ -833,7 +911,7 @@ export async function generateUnifiedChatWithTools(params: {
     Authorization: `Bearer ${config.apiKey}`,
   };
   if (config.provider === 'openrouter') {
-    headers['HTTP-Referer'] = 'https://nusashield-sast.local';
+    headers['HTTP-Referer'] = getOpenRouterReferer();
     headers['X-Title'] = 'NusaShield AI-SAST';
   }
 
@@ -851,23 +929,62 @@ export async function generateUnifiedChatWithTools(params: {
     { role: 'user', content: params.userMessage },
   ];
 
+  let activeModel = config.modelId;
+  const deadlineAt = Date.now() + CHAT_TOTAL_DEADLINE_MS;
+  const remainingTimeout = () =>
+    Math.min(UPSTREAM_REQUEST_TIMEOUT_MS, Math.max(5_000, deadlineAt - Date.now()));
+
   let finalReply = '';
-  for (let turn = 0; turn < 5; turn++) {
-    const res = await fetch(endpoint, {
+  for (let turn = 0; turn < 4; turn++) {
+    if (Date.now() >= deadlineAt - 2_000) {
+      throw new Error(
+        'AI Copilot melewati batas waktu respons server. Gunakan mode Cepat atau ulangi pertanyaan Anda.'
+      );
+    }
+
+    let res = await fetch(endpoint, {
       method: 'POST',
       redirect: 'error',
-      signal: AbortSignal.timeout(UPSTREAM_REQUEST_TIMEOUT_MS),
+      signal: AbortSignal.timeout(remainingTimeout()),
       headers,
       body: JSON.stringify({
-        model: config.modelId,
+        model: activeModel,
         messages,
         tools: openAiTools,
         tool_choice: 'auto',
       }),
     });
 
+    if (
+      !res.ok &&
+      turn === 0 &&
+      config.isServerDefault &&
+      config.provider === 'openrouter' &&
+      shouldFallbackServerOpenRouter(res.status, activeModel)
+    ) {
+      activeModel = 'openrouter/free';
+      res = await fetch(endpoint, {
+        method: 'POST',
+        redirect: 'error',
+        signal: AbortSignal.timeout(remainingTimeout()),
+        headers,
+        body: JSON.stringify({
+          model: activeModel,
+          messages,
+          tools: openAiTools,
+          tool_choice: 'auto',
+        }),
+      });
+    }
+
     // Jika router/model tertentu tidak mendukung parameter `tools`, coba fallback tanpa tools dengan konteks VFS
-    if (!res.ok && turn === 0 && res.status === 400) {
+    if (!res.ok && turn === 0 && (res.status === 400 || res.status === 404)) {
+      const vfsFilesList = params.executeTool('listFiles', {});
+      toolTraces.push({
+        toolName: 'listFiles',
+        args: {},
+        resultSummary: vfsFilesList.summary,
+      });
       const vfsOverview = params.executeTool('analyzeBusinessLogic', { targetPath: 'ALL' });
       toolTraces.push({
         toolName: 'analyzeBusinessLogic',
@@ -878,15 +995,15 @@ export async function generateUnifiedChatWithTools(params: {
       const fallbackRes = await fetch(endpoint, {
         method: 'POST',
         redirect: 'error',
-        signal: AbortSignal.timeout(UPSTREAM_REQUEST_TIMEOUT_MS),
+        signal: AbortSignal.timeout(remainingTimeout()),
         headers,
         body: JSON.stringify({
-          model: config.modelId,
+          model: activeModel,
           messages: [
             { role: 'system', content: params.systemInstruction },
             {
               role: 'user',
-              content: `${params.userMessage}\n\n[KODE SUMBER VFS UNTUK ANALISIS]:\n${vfsOverview.output.slice(0, 18000)}`,
+              content: `${params.userMessage}\n\n[DAFTAR FILE VFS]:\n${vfsFilesList.output}\n\n[KODE SUMBER VFS UNTUK ANALISIS]:\n${vfsOverview.output.slice(0, 18000)}`,
             },
           ],
         }),
@@ -898,7 +1015,7 @@ export async function generateUnifiedChatWithTools(params: {
         );
       }
       const fallbackData = await fallbackRes.json();
-      finalReply = fallbackData?.choices?.[0]?.message?.content || '';
+      finalReply = String(fallbackData?.choices?.[0]?.message?.content || '').trim();
       break;
     }
 
@@ -944,9 +1061,10 @@ export async function generateUnifiedChatWithTools(params: {
     }
   }
 
+  const cleanReply = stripThinkBlocks(finalReply);
   return {
-    reply: finalReply || 'Analisis selesai dijalankan oleh provider kustom Anda.',
+    reply: cleanReply || 'Analisis selesai dijalankan oleh provider OpenRouter / AI Anda.',
     toolCalls: toolTraces,
-    providerUsed: `${config.label || config.provider} (${config.modelId})`,
+    providerUsed: `${config.label || config.provider} (${activeModel})`,
   };
 }
