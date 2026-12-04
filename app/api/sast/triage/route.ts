@@ -33,7 +33,7 @@ export async function POST(req: NextRequest) {
     const rawFindings = sanitizeFindingsInput<RawFinding>(body.findings);
     const files = sanitizeVirtualFiles(body.files);
     const profileMode: AuditProfileMode = body.profileMode === 'umkm' ? 'umkm' : 'egov';
-    const modelChoice = sanitizeShortString(body.model, 160, 'gemini-4-hydrogen');
+    const modelChoice = sanitizeShortString(body.model, 160, 'openrouter/free');
     const providerConfig = sanitizeProviderConfigInput(body.providerConfig);
     const projectName = sanitizeShortString(body.projectName, 120, 'proyek-audit.zip');
 
