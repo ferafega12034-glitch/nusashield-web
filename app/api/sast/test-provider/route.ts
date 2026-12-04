@@ -22,7 +22,7 @@ export async function POST(req: NextRequest) {
       message: string;
     }>({
       providerConfig,
-      modelFallback: providerConfig?.modelId || 'gemini-4-hydrogen',
+      modelFallback: providerConfig?.modelId || 'openrouter/free',
       prompt:
         'Lakukan verifikasi koneksi singkat untuk NusaShield AI-SAST. Jawab dalam format JSON dengan field status="ok" dan message singkat dalam Bahasa Indonesia yang menyebutkan kesiapan audit keamanan kode.',
       jsonShapeHint: '{ "status": "ok", "message": "Siap menjalankan audit SAST." }',
