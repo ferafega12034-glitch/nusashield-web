@@ -182,7 +182,7 @@ export function sanitizeProviderConfigInput(
   const rec = rawConfig as Record<string, unknown>;
 
   return {
-    id: sanitizeShortString(rec.id, 80, 'builtin-gemini-fast'),
+    id: sanitizeShortString(rec.id, 80, 'builtin-openrouter-fast'),
     label: sanitizeShortString(rec.label, 100, ''),
     provider: sanitizeShortString(rec.provider, 32, 'server_default') as AIProviderConfig['provider'],
     modelId: sanitizeShortString(rec.modelId, 160, ''),
