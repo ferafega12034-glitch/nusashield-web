@@ -307,7 +307,7 @@ export default function AIProviderManagerPanel({
       {/* Built-in Server Quota Options */}
       <div className="space-y-2.5">
         <div className="text-[11px] font-mono text-slate-400">
-          KUOTA DEMO SERVER BAWAAN (TANPA PERLU API KEY)
+          AI SERVER BAWAAN (OPENROUTER GATEWAY — TANPA PERLU INPUT API KEY)
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           {BUILTIN_SERVER_PROVIDERS.map((builtin) => {
@@ -332,16 +332,16 @@ export default function AIProviderManagerPanel({
                     {builtin.label}
                   </span>
                   <span className="text-[11px] font-mono text-[#10B981] shrink-0">
-                    {isSelected ? 'Aktif' : 'Kuota Server'}
+                    {isSelected ? 'Aktif' : 'Gratis ($0)'}
                   </span>
                 </div>
                 <div className="text-[11px] font-mono text-[#00F0FF] mb-1.5">
-                  {builtin.modelId} · {isDeep ? 'Penalaran XHIGH' : 'Penalaran LOW'}
+                  {builtin.modelId} · Router Model Gratis
                 </div>
                 <p className="text-xs text-slate-300">
                   {isDeep
-                    ? 'Model gratis yang sama dengan penalaran maksimal untuk Deep Scan Taint & Zero-Day Logic Hunter.'
-                    : 'Pemindaian cepat & latensi rendah untuk Single-Batch Triage dan respons AI Security Copilot.'}
+                    ? 'Model penalaran mendalam via OpenRouter untuk Deep Scan Taint & Zero-Day Logic Hunter.'
+                    : 'Model cepat & stabil via OpenRouter untuk Single-Batch Triage dan respons AI Security Copilot.'}
                 </p>
               </button>
             );
