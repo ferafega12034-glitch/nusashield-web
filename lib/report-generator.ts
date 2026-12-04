@@ -169,7 +169,7 @@ export function generateJsonReport(params: {
   const payload = {
     schemaVersion: '2.0.0-nusashield-cicd',
     generatedAt: new Date().toISOString(),
-    scanner: 'NusaShield AI-SAST Hybrid Engine (Semgrep + Gitleaks + OSV.dev + Gemini Triage)',
+    scanner: 'NusaShield AI-SAST Hybrid Engine (Semgrep + Gitleaks + OSV.dev + AI Triage)',
     project: {
       name: params.projectName,
       profileMode: params.profileMode,
