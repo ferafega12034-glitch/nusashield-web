@@ -13,17 +13,17 @@ export interface ProviderPresetMeta {
 
 export const BUILTIN_SERVER_PROVIDERS: AIProviderConfig[] = [
   {
-    id: 'builtin-gemini-fast',
-    label: 'Pemindaian Cepat (Gratis)',
+    id: 'builtin-openrouter-fast',
+    label: 'OpenRouter Cepat (Gratis)',
     provider: 'server_default',
-    modelId: 'gemini-4-hydrogen',
+    modelId: 'openrouter/free',
     thinkingMode: 'fast',
   },
   {
-    id: 'builtin-gemini-deep',
-    label: 'Pemindaian Mendalam (Gratis)',
+    id: 'builtin-openrouter-deep',
+    label: 'OpenRouter Mendalam (Gratis)',
     provider: 'server_default',
-    modelId: 'gemini-4-hydrogen',
+    modelId: 'openrouter/free',
     thinkingMode: 'deep',
   },
 ];
@@ -68,10 +68,11 @@ export const EXTERNAL_PROVIDER_PRESETS: ProviderPresetMeta[] = [
     editableBaseUrl: false,
     apiKeyPlaceholder: 'sk-or-v1-...',
     suggestedModels: [
+      { id: 'openrouter/free', label: 'Free Models Router (Gratis)' },
+      { id: 'deepseek/deepseek-r1:free', label: 'DeepSeek R1 (Gratis)' },
+      { id: 'meta-llama/llama-3.3-70b-instruct:free', label: 'Llama 3.3 70B (Gratis)' },
       { id: 'anthropic/claude-3.7-sonnet', label: 'Claude 3.7 Sonnet (OR)' },
-      { id: 'deepseek/deepseek-r1', label: 'DeepSeek R1 (OR)' },
-      { id: 'openai/gpt-4.1', label: 'GPT-4.1 (OR)' },
-      { id: 'google/gemini-2.5-pro-preview', label: 'Gemini 2.5 Pro (OR)' },
+      { id: 'openai/gpt-4.1-mini', label: 'GPT-4.1 Mini (OR)' },
       { id: 'qwen/qwen-2.5-coder-32b-instruct', label: 'Qwen 2.5 Coder 32B' },
     ],
   },
@@ -353,10 +354,12 @@ export const PROVIDER_DOCUMENTATION_GUIDES: ProviderDocumentationGuide[] = [
 export function getProviderDisplayName(config: AIProviderConfig): string {
   if (config.provider === 'server_default') {
     const modeLabel =
-      config.thinkingMode === 'deep' || config.id === 'builtin-gemini-pro'
-        ? 'Mendalam · XHIGH'
-        : 'Cepat · LOW';
-    return `Server Gratis (${config.modelId} · ${modeLabel})`;
+      config.thinkingMode === 'deep' ||
+      config.id === 'builtin-openrouter-deep' ||
+      config.id === 'builtin-gemini-pro'
+        ? 'Mendalam'
+        : 'Cepat';
+    return `Server OpenRouter (${config.modelId} · ${modeLabel})`;
   }
   const preset = EXTERNAL_PROVIDER_PRESETS.find((p) => p.id === config.provider);
   return `${config.label || preset?.shortName || config.provider} · ${config.modelId}`;
@@ -365,9 +368,11 @@ export function getProviderDisplayName(config: AIProviderConfig): string {
 export function getProviderShortBadge(config: AIProviderConfig): string {
   if (config.provider === 'server_default') {
     const modeTag =
-      config.thinkingMode === 'deep' || config.id === 'builtin-gemini-pro'
-        ? 'Mendalam'
-        : 'Cepat';
+      config.thinkingMode === 'deep' ||
+      config.id === 'builtin-openrouter-deep' ||
+      config.id === 'builtin-gemini-pro'
+        ? 'OR · Mendalam'
+        : 'OR · Cepat';
     return `${config.modelId} (${modeTag})`;
   }
   return config.modelId;
