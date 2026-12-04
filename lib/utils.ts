@@ -25,7 +25,7 @@ export async function parseApiJsonResponse<T = Record<string, unknown>>(
       lower.includes("an error occurred")
     ) {
       throw new Error(
-        `Server mengalami timeout atau gangguan runtime (HTTP ${response.status || 504}) sebelum mengembalikan JSON. Pastikan GEMINI_API_KEY sudah diisi di Environment Variables Vercel, gunakan mode Cepat atau API Key Pribadi (BYOK), dan periksa batas durasi fungsi serverless Vercel.`
+        `Server mengalami timeout atau gangguan runtime (HTTP ${response.status || 504}) sebelum mengembalikan JSON. Pastikan OPENROUTER_API_KEY sudah diisi di Environment Variables Vercel, gunakan mode Cepat atau API Key Pribadi (BYOK), dan periksa batas durasi fungsi serverless Vercel.`
       )
     }
 
