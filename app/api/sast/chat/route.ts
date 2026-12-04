@@ -232,7 +232,7 @@ export async function POST(req: NextRequest) {
     const activeFinding = body.activeFinding
       ? sanitizeFindingsInput<AuditFinding>([body.activeFinding])[0]
       : undefined;
-    const modelChoice = sanitizeShortString(body.model, 160, 'gemini-4-hydrogen');
+    const modelChoice = sanitizeShortString(body.model, 160, 'openrouter/free');
     const providerConfig = sanitizeProviderConfigInput(body.providerConfig);
 
     if (!message) {
