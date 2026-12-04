@@ -20,7 +20,7 @@ export async function POST(req: NextRequest) {
     const body = await safeParseJsonBody<Record<string, unknown>>(req);
     const files = sanitizeVirtualFiles(body.files);
     const existingFindings = sanitizeFindingsInput<AuditFinding>(body.existingFindings);
-    const modelChoice = sanitizeShortString(body.model, 160, 'gemini-4-hydrogen');
+    const modelChoice = sanitizeShortString(body.model, 160, 'openrouter/free');
     const providerConfig = sanitizeProviderConfigInput(body.providerConfig);
 
     if (files.length === 0) {
